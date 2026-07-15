@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121924">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ContHor">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>ContHor — horas de servicio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --dim:#121924;
+    --panel:#1C2735;
+    --panel-2:#243348;
+    --line:#31425A;
+    --line-soft:#273549;
+    --alu:#8DA0B5;
+    --alu-dim:#5F7288;
+    --ink:#E9F0F7;
+    --amber:#F0B34A;
+    --aqua:#62D0C4;
+    --aqua-dim:rgba(98,208,196,.12);
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --cond:"IBM Plex Sans Condensed",system-ui,sans-serif;
+    --sans:"IBM Plex Sans",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:
+      radial-gradient(900px 400px at 50% -120px, #1B2636 0%, transparent 70%),
+      var(--dim);
+    color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    padding:calc(24px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    min-height:100vh;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+
+  /* ── head ── */
+  .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+  .eyebrow{
+    font-family:var(--cond);font-weight:700;font-size:12px;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--alu);
+    display:flex;align-items:center;gap:8px;
+  }
+  .dot{
+    width:7px;height:7px;border-radius:50%;background:var(--aqua);flex:none;
+    box-shadow:0 0 0 3px var(--aqua-dim);
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 3px var(--aqua-dim)}
+    50%{box-shadow:0 0 0 6px rgba(98,208,196,.05)}
+  }
+  .reset{
+    background:none;border:1px solid transparent;color:var(--alu);cursor:pointer;
+    font-family:var(--cond);font-weight:600;font-size:12px;
+    letter-spacing:.14em;text-transform:uppercase;padding:7px 10px;border-radius:6px;
+    transition:color .15s,border-color .15s,background .15s;
+  }
+  .reset:hover{color:var(--ink);border-color:var(--line);background:var(--panel)}
+
+  /* ── total ── */
+  .total{
+    position:relative;overflow:hidden;
+    background:linear-gradient(160deg,var(--panel-2) 0%,var(--panel) 60%);
+    border:1px solid var(--line);border-radius:14px;
+    padding:20px 22px;margin-bottom:24px;
+    box-shadow:0 12px 32px rgba(0,0,0,.28);
+  }
+  .total::before{
+    content:"";position:absolute;inset:0 auto 0 0;width:3px;
+    background:linear-gradient(var(--aqua),rgba(98,208,196,.15));
+  }
+  .total-l{
+    font-family:var(--cond);font-weight:600;font-size:11px;
+    letter-spacing:.2em;text-transform:uppercase;color:var(--alu);margin-bottom:10px;
+  }
+  .total-n{
+    font-family:var(--mono);font-weight:500;font-size:56px;line-height:1;
+    color:var(--aqua);font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+    text-shadow:0 0 32px rgba(98,208,196,.25);
+    transition:opacity .2s;
+  }
+  .total-n.zero{color:var(--alu-dim);text-shadow:none}
+  .total-sub{font-size:13px;color:var(--alu);margin-top:10px}
+
+  /* ── timeline (signature) ── */
+  .tl{
+    background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;
+    padding:16px 16px 14px;margin-bottom:26px;
+  }
+  .tl-title{
+    font-family:var(--cond);font-weight:600;font-size:11px;
+    letter-spacing:.2em;text-transform:uppercase;color:var(--alu);margin-bottom:12px;
+  }
+  .tl-axis{
+    display:flex;justify-content:space-between;
+    font-family:var(--mono);font-size:10px;color:var(--alu-dim);
+    padding-left:32px;margin-bottom:7px;
+  }
+  .tl-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .tl-tag{
+    font-family:var(--mono);font-size:10px;color:var(--alu);
+    width:22px;text-align:right;flex:none;
+  }
+  .tl-track{
+    position:relative;height:18px;flex:1;border-radius:4px;
+    background:var(--dim);
+    background-image:linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);
+    background-size:calc(100%/8) 100%;
+    overflow:hidden;
+  }
+  .seg{position:absolute;top:2px;bottom:2px;border-radius:2px}
+  .seg.rep{
+    background:repeating-linear-gradient(-45deg,
+      var(--amber) 0 2px, transparent 2px 5px);
+    opacity:.9;
+  }
+  .seg.fly{
+    background:linear-gradient(180deg,#78DCD1,var(--aqua));
+    box-shadow:0 0 8px rgba(98,208,196,.35);
+  }
+  .tl-legend{
+    display:flex;gap:18px;padding-left:32px;margin-top:12px;
+    font-size:11px;color:var(--alu);
+  }
+  .key{display:flex;align-items:center;gap:7px}
+  .chip{width:16px;height:8px;border-radius:2px}
+  .chip.rep{background:repeating-linear-gradient(-45deg,var(--amber) 0 2px,transparent 2px 5px)}
+  .chip.fly{background:linear-gradient(180deg,#78DCD1,var(--aqua))}
+
+  /* ── day card ── */
+  .day{
+    background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;
+    padding:16px;margin-bottom:12px;
+    transition:border-color .15s;
+  }
+  .day:focus-within{border-color:var(--line)}
+  .day-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+  .day-n{
+    font-family:var(--cond);font-weight:700;font-size:13px;
+    letter-spacing:.18em;text-transform:uppercase;
+  }
+  .day-h{font-family:var(--mono);font-size:16px;color:var(--aqua);font-variant-numeric:tabular-nums}
+  .day-h.empty{color:var(--alu-dim)}
+
+  .seg-ctl{display:flex;gap:5px;margin-bottom:14px}
+  .seg-ctl button{
+    flex:1;padding:9px 4px;cursor:pointer;
+    background:var(--dim);border:1px solid var(--line-soft);border-radius:7px;
+    color:var(--alu);font-family:var(--cond);font-weight:600;font-size:12px;
+    letter-spacing:.1em;text-transform:uppercase;
+    transition:background .12s,color .12s,border-color .12s,box-shadow .12s;
+  }
+  .seg-ctl button:hover{color:var(--ink);border-color:var(--line)}
+  .seg-ctl button[aria-pressed="true"]{
+    background:var(--panel-2);border-color:var(--amber);color:var(--amber);
+    box-shadow:inset 0 0 0 1px rgba(240,179,74,.25);
+  }
+
+  .times{display:flex;align-items:flex-end;gap:10px}
+  .field{flex:1}
+  .field label{
+    display:block;font-family:var(--cond);font-weight:600;font-size:10px;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--alu);margin-bottom:6px;
+  }
+  .field input{
+    width:100%;padding:10px 11px;
+    background:var(--dim);border:1px solid var(--line-soft);border-radius:7px;
+    color:var(--ink);font-family:var(--mono);font-size:16px; /* 16px evita el zoom automático de iOS al enfocar */
+    color-scheme:dark;
+    transition:border-color .12s;
+  }
+  .field input:hover{border-color:var(--line)}
+  .field input:focus-visible{outline:2px solid var(--aqua);outline-offset:1px;border-color:transparent}
+  .arrow{color:var(--alu-dim);padding-bottom:11px;font-family:var(--mono)}
+  .rep-note{
+    font-family:var(--mono);font-size:11px;color:var(--amber);
+    margin-top:11px;opacity:.9;
+  }
+  .rep-note.off{color:var(--alu-dim);opacity:.7}
+
+  /* ── footer actions ── */
+  .acts{display:flex;gap:10px;padding-top:16px}
+  .acts button{
+    flex:1;padding:13px;cursor:pointer;border-radius:8px;
+    font-family:var(--cond);font-weight:600;font-size:12px;
+    letter-spacing:.14em;text-transform:uppercase;
+    background:var(--panel);border:1px solid var(--line);color:var(--ink);
+    transition:border-color .15s,background .15s,transform .1s;
+  }
+  .acts button:hover:not(:disabled){border-color:var(--alu)}
+  .acts button:active:not(:disabled){transform:scale(.98)}
+  .acts button:disabled{opacity:.3;cursor:not-allowed}
+  .acts .go{background:var(--panel-2);border-color:var(--aqua);color:var(--aqua)}
+  .acts .go:hover:not(:disabled){background:var(--aqua-dim);border-color:var(--aqua)}
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div class="eyebrow"><span class="dot" aria-hidden="true"></span>Corte en curso</div>
+    <button class="reset" id="reset">Corte nuevo</button>
+  </div>
+
+  <div class="total">
+    <div class="total-l">Total de servicio</div>
+    <div class="total-n zero" id="total">00:00</div>
+    <div class="total-sub" id="sub">Sin asignaciones</div>
+  </div>
+
+  <div class="tl">
+    <div class="tl-title">Línea de tiempo</div>
+    <div class="tl-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+    <div id="rows"></div>
+    <div class="tl-legend">
+      <span class="key"><span class="chip rep"></span> Reporte</span>
+      <span class="key"><span class="chip fly"></span> Vuelo</span>
+    </div>
+  </div>
+
+  <div id="days"></div>
+
+  <div class="acts">
+    <button id="rm">Quitar día</button>
+    <button id="add" class="go">Añadir día</button>
+  </div>
+
+</div>
+
+<script>
+const TIPOS = {
+  nal: { short:"Nacional", rep:60  },
+  ame: { short:"América",  rep:90  },
+  eur: { short:"Europa",   rep:120 }
+};
+const MAX = 6;
+const STORE = "corte-v1";
+
+let days = load();
+
+function blank(){ return { tipo:"nal", ini:"", fin:"" }; }
+function load(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(STORE));
+    if(Array.isArray(raw) && raw.length && raw.every(d => d && TIPOS[d.tipo]))
+      return raw.slice(0, MAX).map(d => ({ tipo:d.tipo, ini:d.ini||"", fin:d.fin||"" }));
+  }catch(e){}
+  return [ blank() ];
+}
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(days)); }catch(e){} }
+
+function toMin(v){ const [h,m] = v.split(":").map(Number); return h*60+m; }
+function fmt(min){
+  const s = min<0 ? "-" : "";
+  min = Math.abs(Math.round(min));
+  return s + String(Math.floor(min/60)).padStart(2,"0") + ":" + String(min%60).padStart(2,"0");
+}
+
+// Devuelve minutos absolutos desde el inicio del corte (día i → i*1440)
+function calc(d, i){
+  if(!d.ini || !d.fin) return null;
+  const rep  = TIPOS[d.tipo].rep;
+  const ini  = toMin(d.ini);
+  let   fin  = toMin(d.fin);
+  if(fin <= ini) fin += 1440;          // cruza medianoche
+  const base = i*1440;
+  return {
+    rep0: base + ini - rep,
+    fly0: base + ini,
+    fly1: base + fin,
+    dur:  fin - (ini - rep)
+  };
+}
+
+// Reconstruye las tarjetas de día (solo en cambios estructurales,
+// para no perder el foco de los inputs al escribir)
+function renderDays(){
+  const box = document.getElementById("days");
+  box.innerHTML = "";
+  days.forEach((d,i) => {
+    const el = document.createElement("div");
+    el.className = "day";
+    el.innerHTML = `
+      <div class="day-head">
+        <span class="day-n">Día ${i+1}</span>
+        <span class="day-h" data-h="${i}"></span>
+      </div>
+      <div class="seg-ctl" role="group" aria-label="Tipo de asignación, día ${i+1}">
+        ${Object.entries(TIPOS).map(([k,v]) => `
+          <button data-i="${i}" data-t="${k}" aria-pressed="${d.tipo===k}">${v.short}</button>`).join("")}
+      </div>
+      <div class="times">
+        <div class="field">
+          <label for="ini${i}">Sale</label>
+          <input id="ini${i}" type="time" value="${d.ini}" data-i="${i}" data-f="ini">
+        </div>
+        <span class="arrow">→</span>
+        <div class="field">
+          <label for="fin${i}">Llega</label>
+          <input id="fin${i}" type="time" value="${d.fin}" data-i="${i}" data-f="fin">
+        </div>
+      </div>
+      <div class="rep-note" data-n="${i}"></div>`;
+    box.appendChild(el);
+  });
+  update();
+}
+
+// Actualiza solo lo derivado: horas por día, notas, total y línea de tiempo
+function update(){
+  days.forEach((d,i) => {
+    const c = calc(d,i);
+    const h = document.querySelector(`[data-h="${i}"]`);
+    h.textContent = c ? fmt(c.dur) : "—:—";
+    h.classList.toggle("empty", !c);
+    const n = document.querySelector(`[data-n="${i}"]`);
+    n.classList.toggle("off", !d.ini);
+    n.textContent = `Reporte ${fmt(TIPOS[d.tipo].rep)} antes` +
+      (d.ini ? " · a las " + fmt(((toMin(d.ini)-TIPOS[d.tipo].rep)%1440+1440)%1440) : "");
+  });
+
+  // ── total ──
+  const done  = days.map(calc).filter(Boolean).length;
+  const total = days.reduce((s,d,i) => s + (calc(d,i)?.dur || 0), 0);
+  const tn = document.getElementById("total");
+  tn.textContent = fmt(total);
+  tn.classList.toggle("zero", total === 0);
+  document.getElementById("sub").textContent = done
+    ? `${days.length} ${days.length===1?"día":"días"} de corte · ${done} con vuelo`
+    : "Sin asignaciones";
+
+  // ── línea de tiempo ──
+  const segs = days.map(calc);
+  const overflow = segs.some(s => s && s.fly1 > days.length*1440);
+  const rows = document.getElementById("rows");
+  rows.innerHTML = "";
+  for(let r=0; r < days.length + (overflow?1:0); r++){
+    const a = r*1440, b = a+1440;
+    const parts = [];
+    segs.forEach(s => {
+      if(!s) return;
+      push(parts,"rep",s.rep0,s.fly0,a,b);
+      push(parts,"fly",s.fly0,s.fly1,a,b);
+    });
+    const row = document.createElement("div");
+    row.className = "tl-row";
+    row.innerHTML = `
+      <span class="tl-tag">${r < days.length ? "D"+(r+1) : "→"}</span>
+      <div class="tl-track">${parts.join("")}</div>`;
+    rows.appendChild(row);
+  }
+
+  save();
+}
+
+function push(arr, cls, t0, t1, a, b){
+  const s = Math.max(t0,a), e = Math.min(t1,b);
+  if(e <= s) return;
+  const l = (s-a)/1440*100, w = (e-s)/1440*100;
+  arr.push(`<span class="seg ${cls}" style="left:${l}%;width:${w}%"></span>`);
+}
+
+document.getElementById("days").addEventListener("click", e => {
+  const b = e.target.closest("button[data-t]");
+  if(!b) return;
+  const i = +b.dataset.i;
+  days[i].tipo = b.dataset.t;
+  document.querySelectorAll(`button[data-i="${i}"][data-t]`).forEach(x =>
+    x.setAttribute("aria-pressed", x.dataset.t === days[i].tipo));
+  update();
+});
+document.getElementById("days").addEventListener("input", e => {
+  const t = e.target;
+  if(!t.dataset.f) return;
+  days[+t.dataset.i][t.dataset.f] = t.value;
+  update();
+});
+document.getElementById("add").onclick = () => {
+  if(days.length < MAX) days.push(blank());
+  renderDays(); sync();
+};
+document.getElementById("rm").onclick = () => {
+  if(days.length > 1) days.pop();
+  renderDays(); sync();
+};
+document.getElementById("reset").onclick = () => {
+  days = [blank()];
+  renderDays(); sync();
+};
+
+function sync(){
+  document.getElementById("add").disabled = days.length >= MAX;
+  document.getElementById("rm").disabled  = days.length <= 1;
+}
+
+renderDays(); sync();
+
+if("serviceWorker" in navigator && location.protocol === "https:")
+  navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
